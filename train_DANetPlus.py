@@ -11,7 +11,7 @@ import torch.utils.data as uData
 from math import ceil
 from networks import UNetD, UNetG, sample_generator
 from datasets.DenoisingDatasets import BenchmarkTrain, BenchmarkTest
-from utils import batch_PSNR, batch_SSIM
+from utils import batch_PSNR, batch_SSIM, load_checkpoint
 import torchvision.utils as vutils
 from torch.utils.tensorboard import SummaryWriter
 import shutil
@@ -159,7 +159,7 @@ def main():
     net = UNetD(_C, wf=args['wf'], depth=args['depth']).cuda()
     netG = UNetG(_C, wf=args['wf'], depth=args['depth']).cuda()
     # load the generator
-    netG.load_state_dict(torch.load(args['pretrain'], map_location='cpu')['G'])
+    netG.load_state_dict(load_checkpoint(args['pretrain'], map_location='cpu')['G'])
 
     # optimizer
     optimizer = optim.Adam(net.parameters(), lr=args['lr_D'])
@@ -168,7 +168,7 @@ def main():
     if args['resume']:
         if Path(args['resume']).is_file():
             print('=> Loading checkpoint {:s}'.format(str(Path(args['resume']))))
-            checkpoint = torch.load(args['resume'])
+            checkpoint = load_checkpoint(args['resume'])
             args['epoch_start'] = checkpoint['epoch']
             args['step'] = checkpoint['step']
             args['step_img'] = checkpoint['step_img']

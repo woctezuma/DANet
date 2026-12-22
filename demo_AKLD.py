@@ -15,7 +15,7 @@ from networks import UNetG, sample_generator
 from scipy.io import loadmat
 from skimage import img_as_float32, img_as_ubyte
 from matplotlib import pyplot as plt
-from utils import PadUNet, kl_gauss_zero_center, estimate_sigma_gauss
+from utils import PadUNet, kl_gauss_zero_center, estimate_sigma_gauss, load_checkpoint
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu',
@@ -29,7 +29,7 @@ device = torch.device(args.device)
 net = UNetG(3, wf=32, depth=5).to(device)
 
 # load the pretrained model
-net.load_state_dict(torch.load('./model_states/DANet.pt', map_location='cpu')['G'])
+net.load_state_dict(load_checkpoint('./model_states/DANet.pt', map_location='cpu')['G'])
 
 # read the images
 im_noisy_real = loadmat('./test_data/SIDD/noisy.mat')['im_noisy']

@@ -16,7 +16,7 @@ from networks import UNetD
 from scipy.io import loadmat
 from skimage import img_as_float32, img_as_ubyte
 from matplotlib import pyplot as plt
-from utils import PadUNet
+from utils import PadUNet, load_checkpoint
 from PIL import Image as pil_image
 
 parser = argparse.ArgumentParser()
@@ -38,9 +38,9 @@ net = UNetD(3, wf=32, depth=dep_U).to(device)
 
 # load the pretrained model
 if args.model.lower() == 'gdanet':
-    net.load_state_dict(torch.load('./model_states/GDANet.pt', map_location='cpu')['D'])
+    net.load_state_dict(load_checkpoint('./model_states/GDANet.pt', map_location='cpu')['D'])
 elif args.model.lower() == 'gdanet+':
-    net.load_state_dict(torch.load('./model_states/GDANetPlus_fake025.pt', map_location='cpu'))
+    net.load_state_dict(load_checkpoint('./model_states/GDANetPlus_fake025.pt', map_location='cpu'))
 else:
     sys.exit('Please input the corrected model')
 

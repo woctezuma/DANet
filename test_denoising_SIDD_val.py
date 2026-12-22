@@ -9,11 +9,26 @@ import torch
 import argparse
 from os.path import join
 from networks import UNetD
+from utils import load_checkpoint
 import numpy as np
 import torch.nn as nn
 from scipy.io import loadmat
 from skimage import img_as_float32, img_as_ubyte
-from skimage.measure import compare_psnr, compare_ssim
+try:
+    from skimage.measure import compare_psnr, compare_ssim
+except ImportError:
+    from skimage.metrics import peak_signal_noise_ratio, structural_similarity
+
+    def compare_psnr(im_true, im_test):
+        return peak_signal_noise_ratio(im_true, im_test)
+
+    def compare_ssim(im_true, im_test, data_range=None, gaussian_weights=False,
+                     use_sample_covariance=True, multichannel=False):
+        channel_axis = -1 if multichannel else None
+        return structural_similarity(im_true, im_test, data_range=data_range,
+                                     gaussian_weights=gaussian_weights,
+                                     use_sample_covariance=use_sample_covariance,
+                                     channel_axis=channel_axis)
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--model', type=str, default='DANet+',
@@ -37,9 +52,9 @@ total_blocks = num_img * num_block
 # load the network
 netD = UNetD(3).to(device)
 if args.model.lower() == 'danet':
-    netD.load_state_dict(torch.load('./model_states/DANet.pt', map_location='cpu')['D'])
+    netD.load_state_dict(load_checkpoint('./model_states/DANet.pt', map_location='cpu')['D'])
 else:
-    netD.load_state_dict(torch.load('./model_states/DANetPlus.pt', map_location='cpu'))
+    netD.load_state_dict(load_checkpoint('./model_states/DANetPlus.pt', map_location='cpu'))
 netD.eval()
 
 psnr = ssim = 0

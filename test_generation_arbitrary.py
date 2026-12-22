@@ -14,7 +14,7 @@ from cv2 import imread
 from networks import UNetG, sample_generator
 from skimage import img_as_float32, img_as_ubyte
 from matplotlib import pyplot as plt
-from utils import PadUNet
+from utils import PadUNet, load_checkpoint
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu',
@@ -29,7 +29,7 @@ device = torch.device(args.device)
 net = UNetG(3, wf=32, depth=5).to(device)
 
 # load the pretrained model
-net.load_state_dict(torch.load('./model_states/GDANet.pt', map_location='cpu')['G'])
+net.load_state_dict(load_checkpoint('./model_states/GDANet.pt', map_location='cpu')['G'])
 
 # read the images
 im_gt = imread('./test_data/106.jpg')[:, :, ::-1]

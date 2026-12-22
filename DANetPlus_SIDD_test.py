@@ -10,6 +10,7 @@ from networks import UNetD
 from scipy.io import loadmat, savemat
 from skimage import img_as_float32, img_as_ubyte
 from datasets.data_tools import data_augmentation, inverse_data_augmentation
+from utils import load_checkpoint
 
 def str2bool(v):
     return v.lower() in ('true')
@@ -31,7 +32,7 @@ denoise_res = np.zeros_like(noisy_mat)
 # load the model
 net = UNetD(3)
 net = torch.nn.DataParallel(net).cuda()
-net.load_state_dict(torch.load(args.checkpoint, map_location='cpu'))
+net.load_state_dict(load_checkpoint(args.checkpoint, map_location='cpu'))
 
 net.eval()
 total_time = 0

@@ -14,7 +14,7 @@ from networks import UNetD
 from scipy.io import loadmat
 from skimage import img_as_float32, img_as_ubyte
 from matplotlib import pyplot as plt
-from utils import PadUNet
+from utils import PadUNet, load_checkpoint
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--model', type=str, default='DANet+',
@@ -32,9 +32,9 @@ net = UNetD(3, wf=32, depth=5).to(device)
 
 # load the pretrained model
 if args.model.lower() == 'danet':
-    net.load_state_dict(torch.load('./model_states/DANet.pt', map_location='cpu')['D'])
+    net.load_state_dict(load_checkpoint('./model_states/DANet.pt', map_location='cpu')['D'])
 else:
-    net.load_state_dict(torch.load('./model_states/DANetPlus.pt', map_location='cpu'))
+    net.load_state_dict(load_checkpoint('./model_states/DANetPlus.pt', map_location='cpu'))
 
 # read the images
 im_noisy = loadmat('./test_data/SIDD/noisy.mat')['im_noisy']
