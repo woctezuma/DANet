@@ -8,6 +8,7 @@ The full validation dataset can be download from the following website:
     https://www.eecs.yorku.ca/~kamel/sidd/benchmark.php
 '''
 
+import argparse
 import torch
 import numpy as np
 from networks import UNetG, sample_generator
@@ -16,9 +17,16 @@ from skimage import img_as_float32, img_as_ubyte
 from matplotlib import pyplot as plt
 from utils import PadUNet, kl_gauss_zero_center, estimate_sigma_gauss
 
+parser = argparse.ArgumentParser()
+parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu',
+                                          help="Device used for inference (default: cuda if available, else cpu)")
+args = parser.parse_args()
+
+device = torch.device(args.device)
+
 
 # build the network
-net = UNetG(3, wf=32, depth=5).cuda()
+net = UNetG(3, wf=32, depth=5).to(device)
 
 # load the pretrained model
 net.load_state_dict(torch.load('./model_states/DANet.pt', map_location='cpu')['G'])
@@ -30,8 +38,8 @@ im_gt = loadmat('./test_data/SIDD/gt.mat')['im_gt']
 
 L = 50
 AKLD = 0
-im_noisy_real = torch.from_numpy(img_as_float32(im_noisy_real).transpose([2,0,1])).unsqueeze(0).cuda()
-im_gt = torch.from_numpy(img_as_float32(im_gt).transpose([2,0,1])).unsqueeze(0).cuda()
+im_noisy_real = torch.from_numpy(img_as_float32(im_noisy_real).transpose([2,0,1])).unsqueeze(0).to(device)
+im_gt = torch.from_numpy(img_as_float32(im_gt).transpose([2,0,1])).unsqueeze(0).to(device)
 sigma_real = estimate_sigma_gauss(im_noisy_real, im_gt)
 with torch.autograd.no_grad():
     padunet = PadUNet(im_gt, dep_U=5)

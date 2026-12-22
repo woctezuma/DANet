@@ -1,3 +1,10 @@
+# DANet
+# Dual Adversarial Network: Toward Real-world Noise Removal and Noise Generation (ECCV, 2020) [ECCV Version](DANet_paper_ECCV.pdf) [arXiv Version](DANet_paper_arXiv.pdf)
+
+Due to the page limitation, the experimental results on Nam benchmark and some discussions were not included in the ECCV paper and put into
+[supplementary material](DANet_supplementary.pdf).
+And the arXiv version includes the complete experimental results.
+
 # Usage on Colab
 
 ```bash
@@ -8,6 +15,7 @@
 
 %cd DANet/
 !git checkout quality-of-life
+!pip install -r requirements.txt
 ```
 
 ```bash
@@ -17,21 +25,14 @@ fname = 'input.png'
 
 !python test_denoising_DND.py \
  --input_fname {fname} \
- --output_fname output.jpg \
-
+ --output_fname output.jpg
 ```
-
-# DANet
-# Dual Adversarial Network: Toward Real-world Noise Removal and Noise Generation (ECCV, 2020) [ECCV Version](DANet_paper_ECCV.pdf) [arXiv Version](DANet_paper_arXiv.pdf)
-
-Due to the page limitation, the experimental results on Nam benchmark and some discussions were not included in the ECCV paper and put into
-[supplementary material](DANet_supplementary.pdf).
-And the arXiv version includes the complete experimental results.
 
 # Requirements and Dependencies
 * Ubuntu 16.04, cuda 10.0
 * Python 3.7.4, Pytorch 1.3.1
 * More detail (See [environment.yml](environment.yml))
+* Minimal pip dependencies (See [requirements.txt](requirements.txt))
 
 # Training pipelines
 

@@ -8,6 +8,7 @@ The full validation dataset can be download from the following website:
     https://www.eecs.yorku.ca/~kamel/sidd/benchmark.php
 '''
 
+import argparse
 import torch
 from cv2 import imread
 from networks import UNetG, sample_generator
@@ -15,9 +16,17 @@ from skimage import img_as_float32, img_as_ubyte
 from matplotlib import pyplot as plt
 from utils import PadUNet
 
+parser = argparse.ArgumentParser()
+parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu',
+                                          help="Device used for inference (default: cuda if available, else cpu)")
+parser.add_argument('--no_show', action='store_true', help="Do not display the result figure")
+args = parser.parse_args()
+
+device = torch.device(args.device)
+
 
 # build the network
-net = UNetG(3, wf=32, depth=5).cuda()
+net = UNetG(3, wf=32, depth=5).to(device)
 
 # load the pretrained model
 net.load_state_dict(torch.load('./model_states/GDANet.pt', map_location='cpu')['G'])
@@ -26,7 +35,7 @@ net.load_state_dict(torch.load('./model_states/GDANet.pt', map_location='cpu')['
 im_gt = imread('./test_data/106.jpg')[:, :, ::-1]
 
 # denoising
-inputs = torch.from_numpy(img_as_float32(im_gt).transpose([2,0,1])).unsqueeze(0).cuda()
+inputs = torch.from_numpy(img_as_float32(im_gt).transpose([2,0,1])).unsqueeze(0).to(device)
 with torch.autograd.no_grad():
     padunet = PadUNet(inputs, dep_U=5)
     inputs_pad = padunet.pad()
@@ -44,5 +53,6 @@ plt.subplot(1,2,2)
 plt.imshow(im_noisy_fake)
 plt.title('Fake Noisy Image')
 plt.axis('off')
-plt.show()
+if not args.no_show:
+    plt.show()
 
