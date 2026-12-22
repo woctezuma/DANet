@@ -24,12 +24,17 @@ parser.add_argument('--model', type=str, default='GDANet+',
                                        help="Model selection: GDANet or GDANet+, (default:GDANet+)")
 parser.add_argument('--input_fname', type=str, default='', help="File name of the noisy image")
 parser.add_argument('--output_fname', type=str, default='', help="File name of the denoised image")
+parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu',
+                                       help="Device used for inference (default: cuda if available, else cpu)")
+parser.add_argument('--no_show', action='store_true', help="Do not display the noisy/denoised figure")
 args = parser.parse_args()
+
+device = torch.device(args.device)
 
 
 # build the network
 dep_U=5
-net = UNetD(3, wf=32, depth=dep_U).cuda()
+net = UNetD(3, wf=32, depth=dep_U).to(device)
 
 # load the pretrained model
 if args.model.lower() == 'gdanet':
@@ -40,18 +45,18 @@ else:
     sys.exit('Please input the corrected model')
 
 # read the images
-try:
+if len(args.input_fname) > 0:
     # Reference: https://stackoverflow.com/a/33507138/
     png = pil_image.open(args.input_fname).convert('RGBA')
     background = pil_image.new('RGBA', png.size, (255,255,255))
     jpg = pil_image.alpha_composite(background, png).convert('RGB')
 
     im_noisy = jpg
-except FileNotFoundError:
+else:
     im_noisy = loadmat('./test_data/DND/1.mat')['im_noisy']
 
 # denoising
-inputs = torch.from_numpy(img_as_float32(im_noisy).transpose([2,0,1])).unsqueeze(0).cuda()
+inputs = torch.from_numpy(img_as_float32(im_noisy).transpose([2,0,1])).unsqueeze(0).to(device)
 with torch.autograd.no_grad():
     padunet = PadUNet(inputs, dep_U=5)
     inputs_pad = padunet.pad()
@@ -72,5 +77,6 @@ plt.subplot(1,2,2)
 plt.imshow(im_denoise)
 plt.title('Denoised Image')
 plt.axis('off')
-plt.show()
+if not args.no_show:
+    plt.show()
 

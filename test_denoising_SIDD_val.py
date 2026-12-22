@@ -18,7 +18,11 @@ from skimage.measure import compare_psnr, compare_ssim
 parser = argparse.ArgumentParser()
 parser.add_argument('--model', type=str, default='DANet+',
                                           help="Model selection: DANet or DANet+, (default:DANet+)")
+parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu',
+                                          help="Device used for inference (default: cuda if available, else cpu)")
 args = parser.parse_args()
+
+device = torch.device(args.device)
 
 noisy_path = '/ssd1t/SIDD/ValidationNoisyBlocksSrgb.mat'
 gt_path = '/ssd1t/SIDD/ValidationGtBlocksSrgb.mat'
@@ -31,7 +35,7 @@ num_img, num_block, _, _, _ = noisy_imgs.shape
 total_blocks = num_img * num_block
 
 # load the network
-netD = UNetD(3).cuda()
+netD = UNetD(3).to(device)
 if args.model.lower() == 'danet':
     netD.load_state_dict(torch.load('./model_states/DANet.pt', map_location='cpu')['D'])
 else:
@@ -45,7 +49,7 @@ for ii in range(num_img):
         noisy_im_iter = img_as_float32(noisy_imgs[ii, jj,].transpose((2,0,1))[np.newaxis,])
         gt_im_iter = gt_imgs[ii, jj,]
         with torch.no_grad():
-            inputs = torch.from_numpy(noisy_im_iter).cuda()
+            inputs = torch.from_numpy(noisy_im_iter).to(device)
             outputs = inputs - netD(inputs)
             outputs.clamp_(0.0, 1.0)
             outputs = outputs.cpu().numpy().squeeze().transpose((1,2,0))
