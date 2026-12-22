@@ -10,6 +10,12 @@ from loss import get_gausskernel, gaussblur
 import numpy as np
 import cv2
 
+def load_checkpoint(fname, map_location=None):
+    try:
+        return torch.load(fname, map_location=map_location, weights_only=False)
+    except TypeError:
+        return torch.load(fname, map_location=map_location)
+
 def ssim(img1, img2):
     C1 = (0.01 * 255)**2
     C2 = (0.03 * 255)**2

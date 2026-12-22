@@ -290,7 +290,7 @@ def main():
     if args['resume']:
         if Path(args['resume']).is_file():
             print('=> Loading checkpoint {:s}'.format(str(Path(args['resume']))))
-            checkpoint = torch.load(str(Path(args['resume'])), map_location='cpu')
+            checkpoint = load_checkpoint(str(Path(args['resume'])), map_location='cpu')
             args['epoch_start'] = checkpoint['epoch']
             args['step'] = checkpoint['step']
             args['step_img'] = checkpoint['step_img']
